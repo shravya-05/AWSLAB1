@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family: sans-serif; padding: 20px;">
+    <h2>Student Registry</h2>
+    
+    Name: <input id="name" placeholder="Name"><br><br>
+    RegNo: <input id="regNo" placeholder="Reg No"><br><br>
+
+    <button onclick="send('POST')">Create</button>
+    <button onclick="send('GET')">Read</button>
+    <button onclick="send('PUT')">Update</button>
+    <button onclick="send('DELETE')">Delete</button>
+
+    <p id="status" style="background: #eee; padding: 10px; margin-top: 20px;"></p>
+
+    <script>
+        
+        const URL = 'https://6lpralbw5f.execute-api.ap-south-1.amazonaws.com/students';
+
+        async function send(method) {
+            const name = document.getElementById('name').value;
+            const regNo = document.getElementById('regNo').value;
+            let finalUrl = URL;
+            let options = { method: method };
+
+            if (method === 'POST' || method === 'PUT') {
+                options.headers = {'Content-Type': 'application/json'};
+                options.body = JSON.stringify({ regNo: regNo, name: name });
+            } else {
+                finalUrl += `?regNo=${regNo}`;
+            }
+
+            try {
+                const res = await fetch(finalUrl, options);
+                const data = await res.json();
+                document.getElementById('status').innerText = JSON.stringify(data);
+            } catch (err) {
+                document.getElementById('status').innerText = "Error: " + err;
+            }
+        }
+    </script>
+</body>
+</html>
